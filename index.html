@@ -31,7 +31,7 @@ main{flex:1;display:flex;flex-direction:column;padding:8px 16px 16px;gap:10px;ma
 #target .num{font-size:72px;font-weight:700;line-height:1.05;letter-spacing:-1px}
 #target .darts{display:flex;justify-content:center;gap:8px;margin-top:6px;min-height:28px;flex-wrap:wrap}
 .dart{border-radius:8px;padding:3px 10px;font-size:15px;font-weight:600;background:var(--sgl)}
-.dart.T{background:var(--trip)}.dart.D{background:var(--dbl)}.dart.B{background:#2f7f5a}.dart.next{background:none;border:1px dashed var(--mut);color:var(--mut);font-weight:500}
+.dart.T{background:var(--trip)}.dart.D{background:var(--dbl)}.dart.B{background:#2f7f5a}.dart.next{background:none;border:1px dashed var(--mut);color:var(--mut);font-weight:500}.dart.rest{background:var(--acc);color:#1a1a1a}
 #fb{min-height:48px;text-align:center;font-size:17px;padding:8px;border-radius:12px}
 #fb.ok{background:rgba(60,191,106,.15);color:var(--ok)}#fb.bad{background:rgba(226,83,79,.15);color:var(--bad)}
 .mult{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
@@ -70,7 +70,7 @@ td .alt{color:var(--mut);font-size:13px}
     <button data-s="1" class="on">Len podľa karty</button><button data-s="0">Aj alternatívy</button>
   </div>
   <div class="card" id="target">
-    <div class="lbl" id="lbl">Zostáva zatvoriť</div>
+    <div class="lbl" id="lbl">Zatváraš</div>
     <div class="num" id="num">–</div>
     <div class="darts" id="darts"></div>
   </div>
@@ -117,7 +117,7 @@ function pick(){
 }
 function start(){
   target=pick(); left=target; routes=(strict?[ROUTES[target][0]]:ROUTES[target]).map(r=>r.split(' ')); thrown=[]; mult=null; locked=false;
-  document.getElementById('num').textContent=target; document.getElementById('lbl').textContent='Zostáva zatvoriť';
+  document.getElementById('num').textContent=target; document.getElementById('lbl').textContent='Zatváraš';
   const fb=document.getElementById('fb'); fb.textContent=''; fb.className='';
   document.getElementById('nextwrap').classList.add('hide'); document.getElementById('input').classList.remove('hide');
   render();
@@ -125,9 +125,10 @@ function start(){
 function render(){
   const d=document.getElementById('darts'); d.innerHTML='';
   thrown.forEach(t=>{const s=document.createElement('span'); s.className='dart '+cls(t); s.textContent=show(t); d.appendChild(s);});
+  if(thrown.length&&left>0){const z=document.createElement('span'); z.className='dart rest'; z.textContent='zostáva '+left; d.appendChild(z);}
   if(!locked){const s=document.createElement('span'); s.className='dart next'; s.textContent=(thrown.length+1)+'. šípka'; d.appendChild(s);}
   document.querySelectorAll('.mult button').forEach(b=>b.classList.toggle('on', b.dataset.m===mult));
-  document.getElementById('num').textContent=left;
+  document.getElementById('num').textContent=target;
 }
 function answer(dart){
   if(locked) return;
